@@ -63,6 +63,8 @@ def main() -> None:
     # device_map="auto" with bfloat16 is the right choice for Kaggle dual-GPU.
     # The MoE params are stored as CPU Parameters and moved to the right device
     # inside forward() via _to_x(), so multi-GPU splits work transparently.
+    # Limits for Kaggle's two 16 GB GPUs. Other setups let accelerate decide.
+    max_memory = {0: "13GiB", 1: "12GiB"} if torch.cuda.device_count() > 1 else None
     if config.model.load_in_4bit:
         print("Loading in 4-bit (bitsandbytes NF4)...")
         bnb_cfg = BitsAndBytesConfig(
@@ -75,7 +77,7 @@ def main() -> None:
             config.model.name_or_path,
             quantization_config=bnb_cfg,
             device_map=config.model.device_map,
-            max_memory={0: "13GiB", 1: "12GiB"},
+            max_memory=max_memory,
             trust_remote_code=config.model.trust_remote_code,
             token=hf_token,
             attn_implementation="sdpa",
@@ -86,7 +88,7 @@ def main() -> None:
             config.model.name_or_path,
             torch_dtype=resolve_dtype(config.model.torch_dtype),
             device_map=config.model.device_map,
-            max_memory={0: "13GiB", 1: "12GiB"},
+            max_memory=max_memory,
             trust_remote_code=config.model.trust_remote_code,
             token=hf_token,
             attn_implementation="sdpa",

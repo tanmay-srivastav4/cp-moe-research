@@ -4,11 +4,11 @@ experiment:
   seed: 7
 
 model:
-  name_or_path: sshleifer/tiny-gpt2
+  name_or_path: hf-internal-testing/tiny-random-GPT2LMHeadModel
   torch_dtype: float32
   load_in_4bit: false
   trust_remote_code: false
-  device_map: "cuda:0"
+  device_map: auto
 
 cp_moe:
   num_experts: 4
